@@ -99,13 +99,12 @@ Repos are self-locating by name prefix rather than a maintained list:
 | `corporate/` | Internal company documentation |
 
 **Each repo owns its own instructions.** Before working inside a repo, read its
-`AGENTS.md`, `CLAUDE.md`, and/or `README.md` — that is where the authoritative,
-current detail lives. Start with these:
+`AGENTS.md` and/or `README.md` — that is where the authoritative, current detail
+lives.
 
-- `container-management/` — creating and orchestrating containers
-- `idempiere-golive-deploy/` — deploying, resetting, and verifying iDempiere
-  containers (deploy/reset workflows, timeouts, audit logs, status checks,
-  destructive-action rules)
+Agent guidance always goes in `AGENTS.md`. We no longer use Claude Code, so if
+you find a `CLAUDE.md` that is its own file rather than a symlink to
+`AGENTS.md`, merge it into `AGENTS.md`.
 
 ## Cross-Cutting Principles
 
@@ -140,6 +139,14 @@ These apply everywhere; repo docs hold the specifics.
   the read-only look and say so rather than refusing. The mechanics live in
   the `pi-headless-tui` skill (`wi-pi`) for the sub-agents themselves and
   `git-worktree` (`wi-github`) for keeping their checkouts from colliding.
+- **Lead with a well-made issue, filed last.** When you want a change, what lasts
+  is a GitHub issue in the owning repo, and it comes at the end of local work,
+  not the start: plan, experiment, then write down what you learned. A rough
+  prototype is encouraged, because building it is how you think the problem
+  through. That matters most when the right solution needs skills you don't have
+  yet, such as an iDempiere plugin. A pull request is optional and may be closed
+  in favor of a fresh implementation built from the issue. How to write and file
+  an effective issue: `github-issue-tool` (`wi-github`).
 - **Fork only when a change needs one.** Fork a repo when a change in it is
   ready to land — the step before its first push — and reuse a fork that
   already exists. Never fork pre-emptively: not on "let's get started," not as

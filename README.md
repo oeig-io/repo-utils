@@ -105,38 +105,17 @@ What counts as an issue is defined once, in `git-report.sh`, so the per-repo lis
 
 An **empty repo** — cloned from an upstream that has no commits yet — is a *note*, not an issue: there is genuinely nothing to pull.
 
-> ⚠️ **Expect red while you work.** `not at <home>` fires for a repo parked on a feature branch, which is the normal state while you have a PR open. That is intended — a repo left parked quietly stops receiving updates to its default branch — but it means the summary stays red until you `git switch` back. Use a worktree (see the `git-worktree` skill in `wi-github`) to keep the primary clone on home base if you would rather it never go red.
+> ⚠️ **Expect red while you work.** `not at <home>` fires for a repo parked on a feature branch, which is the normal state while you have a PR open. That is intended — a repo left parked quietly stops receiving updates to its default branch — but it means the summary stays red until you `git switch` back. Use a worktree (see the `git-worktree-tool` skill in `wi-github`) to keep the primary clone on home base if you would rather it never go red.
 
-### Recommended fork/PR remote setup
+### Fork remote naming
 
-The purpose of this setup is to contribute through a fork while keeping `origin` pointed at the canonical repo. This is important because `git-status-all.sh` measures "home base" and "behind" against `origin` — if you re-point `origin` at your fork, those signals stop tracking the canonical repo and the guardrails go quiet.
+The purpose of this rule is to keep `origin` pointed at the canonical `oeig-io` repo when you contribute through a fork. This is important because `git-status-all.sh` measures "home base" and "behind" against `origin` — if you re-point `origin` at your fork, those signals stop tracking the canonical repo and the guardrails go quiet.
 
-So leave `origin` alone (repo-utils cloned it correctly) and add your fork as a *separate* named remote. Let `gh` create both the fork and the remote — it emits a URL in whichever protocol `gh` is configured for, which is the only form that authenticates on hosts where `gh` is the sole GitHub credential:
+So leave `origin` alone (repo-utils cloned it correctly) and register your fork as a *separate* remote named `fork`, letting `gh` create both (`gh repo fork --remote --remote-name fork`). `gh` emits a URL in whichever protocol it is configured for, which is the only form that authenticates on hosts where `gh` is the sole GitHub credential. With `origin` canonical, the header org label stays `oeig-io` and `[main behind N]` keeps warning you when the canonical branch moves.
 
-```bash
-# fork only when a change is ready to land — see AGENTS.md → "Fork only when a change needs one"
-# origin stays canonical (oeig-io); the fork lands on its own remote
-gh repo fork --remote --remote-name fork
+> ⚠️ **Warning** — `--remote-name fork` is not optional. By default `gh repo fork` renames `origin` to `upstream` and claims `origin` for your fork — precisely the re-pointing this rule exists to prevent.
 
-# branch from an up-to-date home base, then push the branch to your fork
-git switch main && git pull
-git switch -c my-change
-git push -u fork my-change
-
-# open the PR against the canonical repo
-gh pr create --repo <org>/<repo> --base main --head "$(gh api user -q .login):my-change"
-
-# when the PR is open, return to home base so you keep pulling updates
-git switch main
-```
-
-> ⚠️ **Warning** — `--remote-name fork` is not optional. By default `gh repo fork` renames `origin` to `upstream` and claims `origin` for your fork — precisely the re-pointing this setup exists to prevent.
-
-`--head <user>:<branch>` names the fork that holds the commits, so `gh` skips its interactive "where should I push this?" prompt. Combined with `--repo` it makes the command safe to run unattended.
-
-With `origin` canonical, the header org label stays `oeig-io`, `[main behind N]` keeps warning you when the canonical branch moves, and `[on my-change, not main]` reminds you to switch back once the PR is filed.
-
-> 🔗 **Reference** — To avoid parking a repo on a feature branch at all, do the branch work in a git worktree: the primary clone stays on home base (still syncing) while the branch lives in a dedicated sibling directory beside the workspace. See the `git-worktree` skill (`wi-github`).
+> 🔗 **Reference** — The fork/branch/pull-request flow itself — a worktree per change, push to `fork`, `gh pr create`, clean up after merge — lives in the `git-worktree-tool` skill (`wi-github`) → "Contributing From a Fork".
 
 Both scripts operate from the parent directory (where repositories should live).
 

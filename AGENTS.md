@@ -135,10 +135,10 @@ These apply everywhere; repo docs hold the specifics.
   its own checkout — and let the user choose. Never spawn one unasked, and never
   force the pattern on work that is faster done inline. A capability gap counts
   too, and there the answer is usually obvious: a text-only model can hand an
-  image to `pi-headless-one-shot`, whose default sub-agent model reads it — do
-  the read-only look and say so rather than refusing. The mechanics live in
-  the `pi-headless-tui` skill (`wi-pi`) for the sub-agents themselves and
-  `git-worktree` (`wi-github`) for keeping their checkouts from colliding.
+  image to `pi-headless-one-shot-tool`, whose default sub-agent model reads it
+  — do the read-only look and say so rather than refusing. The mechanics live
+  in `pi-headless-tui-tool` (`wi-pi`) for the sub-agents themselves and
+  `git-worktree-tool` (`wi-github`) for keeping their checkouts from colliding.
 - **Lead with a well-made issue, filed last.** When you want a change, what lasts
   is a GitHub issue in the owning repo, and it comes at the end of local work,
   not the start: plan, experiment, then write down what you learned. A rough
@@ -155,14 +155,13 @@ These apply everywhere; repo docs hold the specifics.
   created, and someone must later find and delete it. More broadly, when the
   task you were asked to do is done, stop and report — offer follow-up work,
   don't perform it.
-- **Return to the default branch when a change is done.** The fork/branch/PR
-  flow is documented in `repo-utils/README.md` → "Recommended fork/PR remote
-  setup" (add a fork remote, branch from an up-to-date home base, push to the
-  fork, `gh pr create --repo <org>/<repo> --base main`). A repo left parked on a
-  feature branch quietly stops receiving updates to its default branch, so when
-  your change is pushed and the PR is open, switch back to the primary repo's
-  default branch (`git switch main`) so you keep pulling updates.
-  `repo-utils/git-status-all.sh` colors this: a repo off its home ref (the
+- **Keep the primary clone on its default branch.** Do branch work in a git
+  worktree beside the workspace, and open the PR from there. The
+  fork/branch/pull-request flow lives in `git-worktree-tool` (`wi-github`) →
+  "Contributing From a Fork". A repo left parked on a feature branch quietly
+  stops receiving updates to its default branch, so if you did branch in place,
+  `git switch main` once the PR is open. `repo-utils/git-status-all.sh` colors
+  this: a repo off its home ref (the
   default branch, or the branch/tag a repo is deliberately pinned to), or a
   home branch that has fallen behind, shows red — see its signals and per-repo
   overrides in `repo-utils/README.md`.

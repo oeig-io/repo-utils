@@ -28,7 +28,7 @@ git add .gitattributes
 For repos that already have a `.gitattributes` with line-ending rules but no LFS block, prepend the LFS block above the existing content, leaving the repo-specific line-ending rules untouched below:
 
 ```bash
-{ cat repo-utils/.gitattributes; echo; cat <target-repo>/.gitattributes; } > /tmp/ga && mv /tmp/ga <target-repo>/.gitattributes
+{ cat repo-utils/.gitattributes; echo; cat <target-repo>/.gitattributes; } > "$TMPDIR/ga" && mv "$TMPDIR/ga" <target-repo>/.gitattributes
 git add .gitattributes
 ```
 

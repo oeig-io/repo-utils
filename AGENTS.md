@@ -182,8 +182,9 @@ These apply everywhere; repo docs hold the specifics.
   go under your private `TMPDIR` (a mode-`0700` `/tmp/$USER` directory on
   multi-user hosts), never directly into `/tmp/`. pi, opencode, and claude all
   honor `TMPDIR` automatically; for manual scratch space use `mktemp -d` or a
-  `$TMPDIR/*-$$` subdir. See the `host-ai-user` shared-`/tmp` standard for the
-  authoritative detail.
+  `$TMPDIR/*-$$` subdir. The standard is `wi-base/WORK_INSTRUCTIONS.md` →
+  "Scratch Files"; `host-ai-user/AGENTS.md` → "Shared `/tmp`" covers how a
+  shared server provides it.
 
 ## Enabling/Disabling Extensions and Skills
 

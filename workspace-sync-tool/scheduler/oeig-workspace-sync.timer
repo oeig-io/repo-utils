@@ -1,0 +1,13 @@
+# systemd user timer - see the workspace-sync-tool skill, "Schedule It".
+[Unit]
+Description=Daily ~/code/oeig sync at 07:00
+
+[Timer]
+OnCalendar=*-*-* 07:00:00
+# Run at the next start when the machine was off or asleep at 07:00.
+Persistent=true
+# Spread many users' pulls on a shared host across the first quarter hour.
+RandomizedDelaySec=15m
+
+[Install]
+WantedBy=timers.target

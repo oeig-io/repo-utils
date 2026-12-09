@@ -1,0 +1,12 @@
+# systemd user unit - see the workspace-sync-tool skill, "Schedule It".
+# Install to ~/.config/systemd/user/ alongside oeig-workspace-sync.timer.
+[Unit]
+Description=Sync ~/code/oeig: clone, pull, and refresh skills
+Documentation=file://%h/code/oeig/repo-utils/workspace-sync-tool/SKILL.md
+ConditionPathExists=%h/code/oeig/repo-utils/workspace-sync-tool/scripts/workspace-sync.sh
+
+[Service]
+Type=oneshot
+# A login shell gives the run the same PATH and gh credentials as an SSH login.
+ExecStart=/bin/sh -lc 'exec %h/code/oeig/repo-utils/workspace-sync-tool/scripts/workspace-sync.sh'
+Nice=10

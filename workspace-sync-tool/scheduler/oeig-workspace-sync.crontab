@@ -1,0 +1,4 @@
+# Per-user crontab line - works with every cron (NixOS, Debian, macOS).
+# See the workspace-sync-tool skill, "Schedule It". The runner keeps its own
+# log and verdict, so cron's output is discarded rather than mailed.
+0 7 * * * "$HOME/code/oeig/repo-utils/workspace-sync-tool/scripts/workspace-sync.sh" >/dev/null 2>&1

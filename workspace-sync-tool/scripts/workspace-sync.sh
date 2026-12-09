@@ -178,9 +178,11 @@ cmd_run() {
     {
         echo "oeig workspace sync - $(date '+%Y-%m-%d %H:%M:%S %Z') - ${WORKSPACE}"
 
-        if [ ! -x "$WORKSPACE/repo-utils/git-clone-and-pull-all.sh" ] || [ ! -x "$WORKSPACE/wi-base/refresh-skills.sh" ]; then
+        # Only repo-utils must exist up front: on a fresh workspace the clone
+        # step below brings in everything else, wi-base included.
+        if [ ! -x "$WORKSPACE/repo-utils/git-clone-and-pull-all.sh" ]; then
             result="no-workspace"
-            reason="repo-utils or wi-base missing under ${WORKSPACE}"
+            reason="repo-utils missing under ${WORKSPACE}"
         elif ! command -v git >/dev/null 2>&1 || ! command -v gh >/dev/null 2>&1; then
             result="not-set-up"
             reason="git or gh is not installed"
@@ -200,14 +202,18 @@ cmd_run() {
 
             # The skills index is rebuilt even when some repos need attention:
             # one dirty repo must not freeze everyone's skills.
-            run_step "refresh skills" "$work/skills.out" ./wi-base/refresh-skills.sh
-            skills_rc=$?
-            if [ "$skills_rc" -ne 0 ]; then
-                grep '^Error:' "$work/skills.out" | sed 's/^Error: *//' | while IFS= read -r line; do
-                    printf 'issue\twi-base\tskills not refreshed: %s\n' "$line"
-                done >>"$GIT_UTILS_ISSUE_LOG"
-                grep -q $'^issue\twi-base' "$GIT_UTILS_ISSUE_LOG" ||
-                    printf 'issue\twi-base\trefresh-skills.sh exited %s; see the log\n' "$skills_rc" >>"$GIT_UTILS_ISSUE_LOG"
+            if [ ! -x ./wi-base/refresh-skills.sh ]; then
+                printf 'issue\twi-base\tskills not refreshed: wi-base is not cloned (check access to the org)\n' >>"$GIT_UTILS_ISSUE_LOG"
+            else
+                run_step "refresh skills" "$work/skills.out" ./wi-base/refresh-skills.sh
+                skills_rc=$?
+                if [ "$skills_rc" -ne 0 ]; then
+                    grep '^Error:' "$work/skills.out" | sed 's/^Error: *//' | while IFS= read -r line; do
+                        printf 'issue\twi-base\tskills not refreshed: %s\n' "$line"
+                    done >>"$GIT_UTILS_ISSUE_LOG"
+                    grep -q $'^issue\twi-base' "$GIT_UTILS_ISSUE_LOG" ||
+                        printf 'issue\twi-base\trefresh-skills.sh exited %s; see the log\n' "$skills_rc" >>"$GIT_UTILS_ISSUE_LOG"
+                fi
             fi
 
             grep -q '^issue' "$GIT_UTILS_ISSUE_LOG" && result="issues"

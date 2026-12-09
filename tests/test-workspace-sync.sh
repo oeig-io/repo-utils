@@ -103,6 +103,24 @@ set +e; XDG_STATE_HOME="$T/state-lone" "$T/lone/repo-utils/workspace-sync-tool/s
 check "exit 1"                         test "$rc" -eq 1
 check "result=no-workspace"            grep -q "^result=no-workspace" "$T/state-lone/oeig-workspace-sync/last-run.status"
 
+echo "first run on a fresh workspace (only repo-utils)"
+# Last, because adding wi-base to the org would collide with the main
+# workspace's plain wi-base copy.
+new_remote wi-base
+cp "$WORKSPACE_ROOT/wi-base/refresh-skills.sh" "$T/seed-wi-base/"
+git -C "$T/seed-wi-base" add refresh-skills.sh
+git -C "$T/seed-wi-base" commit -q -m "add refresh-skills.sh"
+git -C "$T/seed-wi-base" push -q "$ORG/wi-base.git" main
+FRESH="$T/fresh/code/oeig"
+mkdir -p "$FRESH/repo-utils"
+cp -P "$REPO_ROOT"/*.sh "$REPO_ROOT"/git-utils.conf "$FRESH/repo-utils/"
+cp -r "$REPO_ROOT/workspace-sync-tool" "$FRESH/repo-utils/"
+set +e; XDG_STATE_HOME="$T/state-fresh" "$FRESH/repo-utils/workspace-sync.sh" >/dev/null 2>&1; rc=$?; set -e
+check "exit 0"                         test "$rc" -eq 0
+check "result=ok"                      grep -q "^result=ok" "$T/state-fresh/oeig-workspace-sync/last-run.status"
+check "wi-base cloned"                 test -x "$FRESH/wi-base/refresh-skills.sh"
+check "skills published"               test -e "$FRESH/.pi/skills/h-tool/SKILL.md"
+
 echo
 echo "passed $PASS, failed $FAIL"
 if [ "$FAIL" -gt 0 ]; then

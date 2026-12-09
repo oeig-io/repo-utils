@@ -25,7 +25,9 @@
 #   last-run.log       everything the run printed
 #
 # result= is one of: ok, issues, not-set-up, no-workspace.
-# A run is overdue after OEIG_SYNC_STALE_HOURS (default 36) hours.
+# A run is overdue after OEIG_SYNC_STALE_HOURS (default 36) hours. A wrapper
+# that installs the runner under another name sets OEIG_WORKSPACE_SYNC_CMD to
+# that name, so messages suggest it.
 
 # shellcheck source-path=SCRIPTDIR
 set -uo pipefail
@@ -33,9 +35,12 @@ set -uo pipefail
 SELF=$(readlink -f "${BASH_SOURCE[0]}")
 WORKSPACE=$(cd "$(dirname "$SELF")/../../.." && pwd)
 
-# The command to suggest in messages: the short name when it is on PATH and
-# leads here, else the workspace's own link (~/code/oeig/repo-utils/...).
-if [ "$(readlink -f "$(command -v oeig-workspace-sync 2>/dev/null)" 2>/dev/null)" = "$SELF" ]; then
+# The command to suggest in messages: one a wrapper names in
+# OEIG_WORKSPACE_SYNC_CMD, else the short name when it is on PATH and leads
+# here, else the workspace's own link (~/code/oeig/repo-utils/...).
+if [ -n "${OEIG_WORKSPACE_SYNC_CMD:-}" ]; then
+    CMD="$OEIG_WORKSPACE_SYNC_CMD"
+elif [ "$(readlink -f "$(command -v oeig-workspace-sync 2>/dev/null)" 2>/dev/null)" = "$SELF" ]; then
     CMD="oeig-workspace-sync"
 else
     CMD="${WORKSPACE/#$HOME/\~}/repo-utils/workspace-sync.sh"

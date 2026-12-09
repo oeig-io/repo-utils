@@ -30,11 +30,11 @@ This is important because manual repository synchronization is error-prone and t
 Bring the whole workspace current — clone, pull, refresh skills, and record the verdict. This is the everyday command, by hand or by schedule:
 
 ```bash
-./repo-utils/workspace-sync-tool/scripts/workspace-sync.sh          # sync
-./repo-utils/workspace-sync-tool/scripts/workspace-sync.sh status   # why the last sync needs attention
+./repo-utils/workspace-sync.sh          # sync
+./repo-utils/workspace-sync.sh status   # why the last sync needs attention
 ```
 
-The `workspace-sync-tool` skill ([workspace-sync-tool/SKILL.md](workspace-sync-tool/SKILL.md)) schedules it every morning, gives it a short name, and holds the fix for every finding listed below.
+The `workspace-sync-tool` skill ([workspace-sync-tool/SKILL.md](workspace-sync-tool/SKILL.md)) schedules it every morning and holds the fix for every finding listed below.
 
 The individual steps remain for when you want only one of them:
 
@@ -52,7 +52,7 @@ The individual steps remain for when you want only one of them:
 | `git-pull-all.sh` | Pull latest changes from all local repos | Git repositories in sibling directories |
 | `git-status-all.sh` | Show branch, tracking, and change status for every repo, colored so red means "action needed" | Git repositories in sibling directories |
 | `git-report.sh` | Shared, sourced by the three above — resolves each repo's home base, decides what counts as an issue, and prints the closing summary. Never run directly | — |
-| `workspace-sync-tool/` | The skill and runner that schedule the two sync steps and record their verdict | `gh` authenticated |
+| `workspace-sync.sh` | Link to the runner in `workspace-sync-tool/`: clone, pull, refresh skills, and record the verdict | `gh` authenticated |
 | `install-mcpc-skill.sh` | Snapshot `mcpc help --skill` into `wi-mcpc/mcpc-tool.md` (re-run after upgrading `@apify/mcpc`) | `mcpc` CLI installed (`npm install -g @apify/mcpc`) |
 | `install-nixos-ai-skill.sh` | (Re)generate `wi-nixos/nixos-ai-skill-tool/` from `marceloeatworld/nixos-ai-skill` upstream (shallow clone of `main`, always-latest; gitignored) | Run `./wi-base/refresh-skills.sh` afterward to publish symlinks |
 

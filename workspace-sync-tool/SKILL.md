@@ -33,19 +33,21 @@ So never work inside a primary clone. Do every change in a git worktree beside t
 
 ## Run It Now
 
+From the workspace root (`repo-utils/workspace-sync.sh` is a link to `scripts/workspace-sync.sh`):
+
 ```bash
-./scripts/workspace-sync.sh          # sync now; exit 0 when nothing needs a person
-./scripts/workspace-sync.sh status   # last run's verdict and every finding
-./scripts/workspace-sync.sh log      # last run's full output
-./scripts/workspace-sync.sh notice   # one line if the last run needs attention or is overdue
+./repo-utils/workspace-sync.sh          # sync now; exit 0 when nothing needs a person
+./repo-utils/workspace-sync.sh status   # last run's verdict and every finding
+./repo-utils/workspace-sync.sh log      # last run's full output
+./repo-utils/workspace-sync.sh notice   # one line if the last run needs attention or is overdue
 ```
 
 A manual run is the same as a scheduled one, so use it whenever you want the workspace current — and after fixing a finding, since only a run of this script updates the verdict that `status` and `notice` report. Running `repo-utils/git-clone-and-pull-all.sh` directly skips the skill refresh and leaves the old verdict in place.
 
-Give it a short name on your `PATH` (the script resolves the symlink to find the workspace):
+To run it from any directory, give it a short name on your `PATH`; messages then suggest that name:
 
 ```bash
-ln -s ~/code/oeig/repo-utils/workspace-sync-tool/scripts/workspace-sync.sh ~/.local/bin/oeig-workspace-sync
+ln -s ~/code/oeig/repo-utils/workspace-sync.sh ~/.local/bin/oeig-workspace-sync
 ```
 
 The first run needs `git` and `gh`, with `gh auth login` done — the runner reports `not set up` until then. It runs without prompting: a credential that needs a password fails and is reported, rather than hanging an unattended run.

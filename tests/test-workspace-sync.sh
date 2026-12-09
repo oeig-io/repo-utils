@@ -46,6 +46,9 @@ run_sync notice
 check "notice is silent"               test -z "$out"
 run_sync status
 check "status exits 0"                 test "$rc" -eq 0
+set +e; out=$("$WS/repo-utils/workspace-sync.sh" status 2>&1); rc=$?; set -e
+check "runs through the committed link" test "$rc" -eq 0
+check "suggests the short name on PATH" grep -q "Full output: oeig-workspace-sync log" <<<"$out"
 
 echo "a second sync while one runs"
 before=$(sed -n 's/^epoch=//p' "$STATE/last-run.status")

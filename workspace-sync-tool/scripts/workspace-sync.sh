@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck source-path=SCRIPTDIR
 # workspace-sync.sh - keep an oeig workspace current, unattended, and say why not
 #
 # The purpose of this script is to be the one thing a scheduler runs: clone and
@@ -10,8 +9,8 @@
 # everyone believes it is current.
 #
 # The workspace is the directory three levels above this script, so it works
-# for any checkout path, and through a symlink such as
-# ~/.local/bin/oeig-workspace-sync.
+# for any checkout path, and through a symlink: repo-utils/workspace-sync.sh,
+# or ~/.local/bin/oeig-workspace-sync.
 #
 # Usage: workspace-sync.sh [run|status|notice|log]
 #   run      (default) sync now; exit 0 when nothing needs a person
@@ -28,10 +27,19 @@
 # result= is one of: ok, issues, not-set-up, no-workspace.
 # A run is overdue after OEIG_SYNC_STALE_HOURS (default 36) hours.
 
+# shellcheck source-path=SCRIPTDIR
 set -uo pipefail
 
 SELF=$(readlink -f "${BASH_SOURCE[0]}")
 WORKSPACE=$(cd "$(dirname "$SELF")/../../.." && pwd)
+
+# The command to suggest in messages: the short name when it is on PATH and
+# leads here, else the workspace's own link (~/code/oeig/repo-utils/...).
+if [ "$(readlink -f "$(command -v oeig-workspace-sync 2>/dev/null)" 2>/dev/null)" = "$SELF" ]; then
+    CMD="oeig-workspace-sync"
+else
+    CMD="${WORKSPACE/#$HOME/\~}/repo-utils/workspace-sync.sh"
+fi
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/oeig-workspace-sync"
 STATUS="$STATE_DIR/last-run.status"
 FINDINGS="$STATE_DIR/last-run.findings"
@@ -65,7 +73,7 @@ is_overdue() { [ $(( $(date +%s) - S_epoch )) -gt $(( STALE_HOURS * 3600 )) ]; }
 
 cmd_status() {
     if ! load_status; then
-        echo "No workspace sync has run on this machine yet. Run: $SELF"
+        echo "No workspace sync has run on this machine yet. Run: $CMD"
         return 1
     fi
     echo "Last sync: ${S_finished} ($(age_of "$S_epoch")) - workspace ${WORKSPACE}"
@@ -96,22 +104,22 @@ cmd_status() {
     if is_overdue; then
         echo "Overdue: no sync for more than ${STALE_HOURS}h - is the scheduler installed? (workspace-sync-tool)"
     fi
-    echo "Full output: $SELF log"
+    echo "Full output: $CMD log"
     [ "$S_result" = "ok" ] && ! is_overdue
 }
 
 cmd_notice() {
     if ! load_status; then
-        echo "oeig workspace sync has never run here - see the workspace-sync-tool skill."
+        echo "oeig workspace sync has never run here - run: $CMD (schedule it: workspace-sync-tool skill)"
         return 0
     fi
     if [ "$S_result" != "ok" ]; then
         case "$S_result" in
-            issues) echo "oeig workspace sync $(age_of "$S_epoch"): ${S_issues} issue(s) need action - run: oeig-workspace-sync status" ;;
-            *)      echo "oeig workspace sync $(age_of "$S_epoch"): ${S_result} - run: oeig-workspace-sync status" ;;
+            issues) echo "oeig workspace sync $(age_of "$S_epoch"): ${S_issues} issue(s) need action - run: $CMD status" ;;
+            *)      echo "oeig workspace sync $(age_of "$S_epoch"): ${S_result} - run: $CMD status" ;;
         esac
     elif is_overdue; then
-        echo "oeig workspace sync has not run since ${S_finished} - run: oeig-workspace-sync status"
+        echo "oeig workspace sync has not run since ${S_finished} - run: $CMD status"
     fi
     return 0
 }

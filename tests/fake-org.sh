@@ -25,7 +25,7 @@ export GIT_CONFIG_GLOBAL="$T/gitconfig"   # isolate from the caller's pull.rebas
 ORG="$T/remote/oeig-io"
 WS="$T/code/oeig"
 mkdir -p "$ORG" "$WS/repo-utils" "$T/bin"
-cp "$REPO_ROOT"/*.sh "$REPO_ROOT"/git-utils.conf "$WS/repo-utils/"
+cp -P "$REPO_ROOT"/*.sh "$REPO_ROOT"/git-utils.conf "$WS/repo-utils/"   # -P keeps the workspace-sync.sh link
 
 # --- the fake org ------------------------------------------------------------
 # "old new" lines: what GitHub's redirect would answer for a renamed repo.

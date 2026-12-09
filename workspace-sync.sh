@@ -1,0 +1,1 @@
+workspace-sync-tool/scripts/workspace-sync.sh

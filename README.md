@@ -1,13 +1,17 @@
 # repo-utils
 
-Purpose: Repository management utilities for synchronizing local development environments with the oeig-io organization.
-
 ## TOC
 
 - [Summary](#summary)
+- [Prerequisites](#prerequisites)
 - [Quick Start](#quick-start)
 - [Scripts](#scripts)
+  - [Reading git-status-all.sh colors](#reading-git-status-allsh-colors)
   - [The closing summary and exit status](#the-closing-summary-and-exit-status)
+  - [Renamed repos](#renamed-repos)
+  - [Fork remote naming](#fork-remote-naming)
+- [Tests](#tests)
+- [Additional Helpful Repos](#additional-helpful-repos)
 
 ## Summary
 
@@ -17,18 +21,9 @@ This is important because manual repository synchronization is error-prone and t
 
 ## Prerequisites
 
-- `gh` cli - see `./gh-install.sh` for details on how to install
-
-`gh` installation details:
-
-=== Option 1 ===
-https://github.com/cli/cli/blob/trunk/docs/install_linux.md
-
-=== Option 2 ===
-nix profile add nixpkgs#gh
-
-=== Authenticate ===
-Run `gh auth login`
+- `gh` CLI, installed and authenticated:
+  - install from https://github.com/cli/cli/blob/trunk/docs/install_linux.md, or `nix profile add nixpkgs#gh`
+  - authenticate with `gh auth login`
 
 ## Quick Start
 
@@ -44,6 +39,8 @@ Pull updates on existing repositories only:
 ./repo-utils/git-pull-all.sh
 ```
 
+To run the sync every morning — clone, pull, and refresh skills — and read why a run failed, use the `workspace-sync-tool` skill ([workspace-sync-tool/SKILL.md](workspace-sync-tool/SKILL.md)). It also holds the fix for every finding listed below.
+
 ## Scripts
 
 | Script | Purpose | Prerequisites |
@@ -52,6 +49,7 @@ Pull updates on existing repositories only:
 | `git-pull-all.sh` | Pull latest changes from all local repos | Git repositories in sibling directories |
 | `git-status-all.sh` | Show branch, tracking, and change status for every repo, colored so red means "action needed" | Git repositories in sibling directories |
 | `git-report.sh` | Shared, sourced by the three above — resolves each repo's home base, decides what counts as an issue, and prints the closing summary. Never run directly | — |
+| `workspace-sync-tool/` | The skill and runner that schedule the two sync steps and record their verdict | `gh` authenticated |
 | `install-mcpc-skill.sh` | Snapshot `mcpc help --skill` into `wi-mcpc/mcpc-tool.md` (re-run after upgrading `@apify/mcpc`) | `mcpc` CLI installed (`npm install -g @apify/mcpc`) |
 | `install-nixos-ai-skill.sh` | (Re)generate `wi-nixos/nixos-ai-skill-tool/` from `marceloeatworld/nixos-ai-skill` upstream (shallow clone of `main`, always-latest; gitignored) | Run `./wi-base/refresh-skills.sh` afterward to publish symlinks |
 
@@ -65,10 +63,11 @@ The purpose of the colors is to let you scan for **red = action needed** without
 |--------|-------|---------|
 | On home ref, up to date, clean | none | nothing to do |
 | `(non-oeig-io org)` in section header | blue | origin points elsewhere (e.g. personal fork) — informational, not a warning |
-| `[behind N]` / `[ahead N]` | yellow | current branch drifted from its upstream |
-| `[not at <home>]` | red | parked off home base — finish up and `git switch` back |
+| `[behind N]` / `[ahead N]` | yellow | a feature branch drifted from its upstream (on the home branch, the red labels below say it instead) |
+| `[on <branch>, not <home>]` / `[detached, not at <home>]` | red | parked off home base — finish up and `git switch` back |
 | `[<home> behind N]` | red | your local home branch is stale even while you sit elsewhere |
-| `[changes]` | red | uncommitted local changes |
+| `[<home> ahead N (unpushed)]` | red | commits made in the primary clone instead of a worktree |
+| `[uncommitted changes]` / `[untracked files]` | red | edited tracked files / files never added |
 | `[pinned; <branch> N ahead]` | cyan | repo is pinned to a release tag — informational, and N is how far the default branch has moved past the pin |
 
 `(no upstream)` in the branch line means the branch has no remote configured, so `git pull` cannot run for it. It is reported as an issue in the summary below rather than painted red inline, because the branch line already says it.
@@ -90,22 +89,17 @@ Notes (no action needed):
 Run ./repo-utils/git-status-all.sh for per-repo detail.
 ```
 
-**Exit status is the machine-readable half.** `0` means every repo is healthy, `1` means at least one issue is listed, so the scripts work under a wrapper that discards the color and the text. `git-clone-and-pull-all.sh` also exits `1` when `gh` is missing or unauthenticated, before it touches anything.
+**Exit status is the machine-readable half.** `0` means every repo is healthy, `1` means at least one issue is listed, so the scripts work under a wrapper that discards the color and the text. `git-clone-and-pull-all.sh` also exits `1` when `gh` is missing or unauthenticated, before it touches anything. Color appears only on a terminal, so a scheduled run logs plain text.
 
-What counts as an issue is defined once, in `git-report.sh`, so the per-repo listing and the closing summary can never disagree. An issue is:
+What counts as an issue is defined once, in `repo_issues` in `git-report.sh`, so the per-repo listing and the closing summary can never disagree. The red labels above are issues, as are `no upstream` and the failures of this run (`clone failed`, `pull failed: <reason>`, `fetch failed: <reason>`). What each one means and how to fix it lives in the `workspace-sync-tool` skill → "Read a Failure". An **empty repo** — cloned from an upstream with no commits yet — is a *note*, not an issue.
 
-| Issue | Where it comes from |
-|-------|--------------------|
-| `clone failed` | this run only — `gh repo clone` failed |
-| `pull failed` / `fetch failed` | this run only — the git command returned non-zero |
-| `no upstream` | the branch has no remote configured, so nothing can be pulled |
-| `not at <home>` | parked off home base (red in the listing) |
-| `<home> behind N` | local home branch is stale (red in the listing) |
-| `changes` | uncommitted local changes (red in the listing) |
+**Pulls only fast-forward** (`git pull --ff-only`). A primary clone never merges or rebases on its own: if it cannot fast-forward, the summary says so, and the work stays as you left it.
 
-An **empty repo** — cloned from an upstream that has no commits yet — is a *note*, not an issue: there is genuinely nothing to pull.
+> ⚠️ **Expect red while you work.** `on <branch>, not <home>` fires for a repo parked on a feature branch, which is the normal state while you have a PR open. That is intended — a repo left parked quietly stops receiving updates to its default branch — but it means the summary stays red until you `git switch` back. Use a worktree (see the `git-worktree-tool` skill in `wi-github`) to keep the primary clone on home base if you would rather it never go red.
 
-> ⚠️ **Expect red while you work.** `not at <home>` fires for a repo parked on a feature branch, which is the normal state while you have a PR open. That is intended — a repo left parked quietly stops receiving updates to its default branch — but it means the summary stays red until you `git switch` back. Use a worktree (see the `git-worktree-tool` skill in `wi-github`) to keep the primary clone on home base if you would rather it never go red.
+### Renamed repos
+
+Before cloning, `git-clone-and-pull-all.sh` gives each local `oeig-io` repo its current name, so a renamed repo is never cloned a second time beside its old copy — two copies publish every skill twice and stop `wi-base/refresh-skills.sh`. A repo whose directory name differs from its GitHub name is treated the same way. Nothing is deleted: a stale copy is moved to the sibling `oeig-attic/` (override with `GIT_UTILS_ATTIC`), or left in place and reported when it holds local work. The cases are in the `workspace-sync-tool` skill → "Renamed Repos".
 
 ### Fork remote naming
 
@@ -119,11 +113,20 @@ So leave `origin` alone (repo-utils cloned it correctly) and register your fork 
 
 Both scripts operate from the parent directory (where repositories should live).
 
-> ⚠️ **Note** — `git-clone-and-pull-all.sh` and `git-pull-all.sh` now exit `1` when they find issues (see [The closing summary and exit status](#the-closing-summary-and-exit-status)). They were previously always `0`. The onboarding steps in `host-ai-user/AGENTS.md` are separate commands, not chained with `&&`, so nothing there changes — but if you wrap these in a pipeline or a script, check the exit status before continuing.
+> ⚠️ **Note** — `git-clone-and-pull-all.sh` and `git-pull-all.sh` exit `1` when they find issues (see [The closing summary and exit status](#the-closing-summary-and-exit-status)). If you wrap them in a pipeline or a script, check the exit status before continuing.
+
+## Tests
+
+The tests build a throwaway org of local bare repos served by a fake `gh`, so they run offline and never touch a real workspace:
+
+```bash
+./repo-utils/tests/test-clone-and-pull.sh    # renamed repos, issue labels, summary
+./repo-utils/tests/test-workspace-sync.sh    # the runner's verdicts, lock, notices
+```
 
 ## Additional Helpful Repos
 
-Here are additional repositories you might was to also include for AI reference and assistance.
+Here are additional repositories you might want to also include for AI reference and assistance.
 - https://github.com/idempiere/idempiere/
 - https://github.com/idempiere/idempiere.github.io/
 - https://github.com/bxservice/idempiere-rest/

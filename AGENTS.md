@@ -31,6 +31,8 @@ need; sync will maintain it. See “Additional Helpful Repos” in
 
 AI skills are deployed and kept current by `wi-base/refresh-skills.sh` — run it
 alongside the repo sync so the skill index mirrors the latest `wi-*` content.
+To run both every morning on any machine, and to read why a sync failed, use
+`workspace-sync-tool` (`repo-utils`).
 
 ## How We Write and Communicate
 
@@ -156,7 +158,9 @@ These apply everywhere; repo docs hold the specifics.
   task you were asked to do is done, stop and report — offer follow-up work,
   don't perform it.
 - **Keep the primary clone on its default branch.** Do branch work in a git
-  worktree beside the workspace, and open the PR from there. The
+  worktree beside the workspace, and open the PR from there. Never commit or
+  leave edits in a primary clone: the sync only fast-forwards, so that work
+  blocks it and is reported every morning until moved. The
   fork/branch/pull-request flow lives in `git-worktree-tool` (`wi-github`) →
   "Contributing From a Fork". A repo left parked on a feature branch quietly
   stops receiving updates to its default branch, so if you did branch in place,

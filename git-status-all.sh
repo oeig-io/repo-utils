@@ -31,13 +31,6 @@ get_tracking_status() {
     fi
 }
 
-# Extract the organization/owner from the origin remote URL (blank if none).
-get_org() {
-    local dir="$1" url
-    url=$(git -C "$dir" remote get-url origin 2>/dev/null) || return
-    [ -z "$url" ] && return
-    echo "$url" | sed -E 's#^(ssh://)?(git@|https?://)##; s#:#/#; s#\.git/*$##; s#/+$##' | awk -F/ '{print $(NF-1)}'
-}
 
 mapfile -t REPOS < <(git_repo_dirs)
 
@@ -47,7 +40,8 @@ for repo_name in "${REPOS[@]}"; do
     # Label the header with origin's org so a fork (non-EXPECTED_ORG) stands
     # out without adding a line. Unexpected orgs use COLOR_FORK (blue) so they
     # don't read like the COLOR_WARNING yellow used for [ahead]/[behind].
-    org=$(get_org "$repo_name")
+    org=$(origin_slug "$repo_name")
+    org=${org%%/*}
     if [ -z "$org" ]; then
         org_label=""
     elif [ "$org" = "$EXPECTED_ORG" ]; then
@@ -77,8 +71,12 @@ for repo_name in "${REPOS[@]}"; do
     home_ref=$(get_home_ref "$repo_name" "$repo_name")
     upstream_ref=$(git -C "$repo_name" rev-parse --abbrev-ref --symbolic-full-name @{upstream} 2>/dev/null)
 
-    # Get tracking status (behind/ahead of current branch's upstream)
-    tracking_status=$(get_tracking_status "$repo_name")
+    # Get tracking status (behind/ahead of current branch's upstream). On the
+    # home branch the red "<home> behind/ahead N" labels already say it.
+    tracking_status=""
+    if [ "$branch" != "$home_ref" ]; then
+        tracking_status=$(get_tracking_status "$repo_name")
+    fi
 
     # Get file status (without branch info)
     file_status=$(git -C "$repo_name" status --porcelain)
@@ -99,7 +97,7 @@ for repo_name in "${REPOS[@]}"; do
     # CYAN: tag-pinned — deliberate staleness, so informational. It stands in
     # for the red "not at home" signal, which is why it only appears when the
     # repo is not flagged for being off the tag.
-    if ! repo_has_issue "not at ${home_ref}"; then
+    if [ "$REPO_AT_HOME" -eq 1 ]; then
         line_suffix="${line_suffix}$(pinned_note "$repo_name" "$home_ref")"
     fi
 

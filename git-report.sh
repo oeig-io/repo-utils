@@ -28,8 +28,10 @@ NOTES=()
 # How many repositories the sweep examined, for the all-clear line.
 REPO_COUNT=0
 
-# Labels from the most recent repo_issues call.
+# Labels from the most recent repo_issues call, and whether HEAD sat on the
+# home ref (git-status-all.sh shows the cyan pin note only then).
 REPO_ISSUES=()
+REPO_AT_HOME=1
 
 # Print each workspace directory that is a git repository, one per line.
 git_repo_dirs() {
@@ -43,6 +45,16 @@ git_repo_dirs() {
         fi
     done
     return 0
+}
+
+# Print origin as "owner/name" (blank when there is no origin). Handles the
+# ssh (git@host:owner/name.git), https, and plain-path URL forms.
+origin_slug() {
+    local url
+    url=$(git -C "$1" remote get-url origin 2>/dev/null) || return 0
+    [ -n "$url" ] || return 0
+    echo "$url" | sed -E 's#^(ssh://)?(git@|https?://)##; s#:#/#; s#\.git/*$##; s#/+$##' \
+        | awk -F/ '{print $(NF-1) "/" $NF}'
 }
 
 # Resolve the repo's default branch: the remote's HEAD, falling back to
@@ -85,11 +97,46 @@ get_home_behind() {
     [ "${behind:-0}" -gt 0 ] && echo "$behind"
 }
 
+# How many commits the LOCAL home branch holds that its upstream does not —
+# work committed straight into the primary clone. It never fails a pull on its
+# own, so without this check it stays invisible until the day upstream moves
+# and the branches diverge.
+get_home_ahead() {
+    local dir="$1" home="$2" up ahead
+    [ -z "$home" ] && return
+    up=$(git -C "$dir" rev-parse --abbrev-ref --symbolic-full-name "${home}@{upstream}" 2>/dev/null) || return
+    ahead=$(git -C "$dir" rev-list --count "${up}..${home}" 2>/dev/null)
+    [ "${ahead:-0}" -gt 0 ] && echo "$ahead"
+}
+
+# Turn the output of a failed `git pull`/`git fetch` into a short reason a
+# person can act on. Falls back to git's own first error line.
+git_failure_reason() {
+    local out="$1" line
+    case "$out" in
+        *"Not possible to fast-forward"*|*"diverging branches"*|*"divergent branches"*)
+            echo "local commits diverge from upstream (cannot fast-forward)"; return ;;
+        *"would be overwritten by merge"*|*"would be overwritten by checkout"*)
+            echo "local changes would be overwritten"; return ;;
+        *"terminal prompts disabled"*|*"Authentication failed"*|*"could not read Username"*)
+            echo "authentication failed (check: gh auth status)"; return ;;
+        *"Permission denied (publickey)"*|*"Host key verification failed"*)
+            echo "ssh authentication failed (origin is an ssh URL)"; return ;;
+        *"Could not resolve host"*|*"Connection timed out"*|*"unable to access"*)
+            echo "network error reaching the remote"; return ;;
+        *"Repository not found"*|*"does not appear to be a git repository"*)
+            echo "remote repository not found (renamed, deleted, or no access)"; return ;;
+    esac
+    line=$(printf '%s\n' "$out" | grep -m1 -E '^(fatal|error):' | sed -E 's/^(fatal|error): *//')
+    echo "${line:-see the output above}" | cut -c1-100
+}
+
 # Fill REPO_ISSUES with the labels that mean "action needed". An empty result
 # means the repo is clean. Compared by commit so a tag home ref works.
 repo_issues() {
-    local dir="$1" repo="$2" branch home home_commit head_commit behind
+    local dir="$1" repo="$2" branch home home_commit head_commit behind ahead porcelain
     REPO_ISSUES=()
+    REPO_AT_HOME=1
 
     # Unborn branch: no commits, so there is nothing to compare or pull.
     git -C "$dir" rev-parse --verify HEAD >/dev/null 2>&1 || return 0
@@ -108,28 +155,34 @@ repo_issues() {
         home_commit=$(git -C "$dir" rev-parse --quiet --verify "${home}^{commit}" 2>/dev/null)
         head_commit=$(git -C "$dir" rev-parse HEAD 2>/dev/null)
         if [ -z "$home_commit" ] || [ "$head_commit" != "$home_commit" ]; then
-            REPO_ISSUES+=("not at ${home}")
+            REPO_AT_HOME=0
+            if [ "$branch" != "HEAD" ]; then
+                REPO_ISSUES+=("on ${branch}, not ${home}")
+            else
+                REPO_ISSUES+=("detached, not at ${home}")
+            fi
         fi
 
         # Home base is stale — fires even while parked on a feature branch.
         behind=$(get_home_behind "$dir" "$home")
         [ -n "$behind" ] && REPO_ISSUES+=("${home} behind ${behind}")
+
+        # Work committed into the primary clone instead of a worktree.
+        ahead=$(get_home_ahead "$dir" "$home")
+        [ -n "$ahead" ] && REPO_ISSUES+=("${home} ahead ${ahead} (unpushed)")
     fi
 
-    if [ -n "$(git -C "$dir" status --porcelain)" ]; then
-        REPO_ISSUES+=("changes")
+    # Modified tracked files and never-added files need different fixes, so
+    # they are reported separately.
+    porcelain=$(git -C "$dir" status --porcelain)
+    if printf '%s\n' "$porcelain" | grep -qv -e '^??' -e '^$'; then
+        REPO_ISSUES+=("uncommitted changes")
+    fi
+    if printf '%s\n' "$porcelain" | grep -q '^??'; then
+        REPO_ISSUES+=("untracked files")
     fi
 
     return 0
-}
-
-# True when the last repo_issues call reported LABEL as an issue.
-repo_has_issue() {
-    local label
-    for label in "${REPO_ISSUES[@]}"; do
-        [ "$label" = "$1" ] && return 0
-    done
-    return 1
 }
 
 # Whether BRANCH has a remote configured to pull from. Tests the config rather

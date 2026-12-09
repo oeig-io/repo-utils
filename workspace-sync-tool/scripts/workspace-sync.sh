@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck source-path=SCRIPTDIR
 # workspace-sync.sh - keep an oeig workspace current, unattended, and say why not
 #
 # The purpose of this script is to be the one thing a scheduler runs: clone and

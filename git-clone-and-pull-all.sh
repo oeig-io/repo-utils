@@ -4,7 +4,7 @@
 
 # Get the directory where this script is located, then navigate up
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-cd "${SCRIPT_DIR}/.."
+cd "${SCRIPT_DIR}/.." || exit 1
 
 # Source configuration
 source "${SCRIPT_DIR}/git-utils.conf"

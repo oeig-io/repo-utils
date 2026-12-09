@@ -133,6 +133,7 @@ git_failure_reason() {
 
 # Fill REPO_ISSUES with the labels that mean "action needed". An empty result
 # means the repo is clean. Compared by commit so a tag home ref works.
+# shellcheck disable=SC2034  # REPO_ISSUES and REPO_AT_HOME are read by the caller
 repo_issues() {
     local dir="$1" repo="$2" branch home home_commit head_commit behind ahead porcelain
     REPO_ISSUES=()

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck source-path=SCRIPTDIR
 # tests/test-workspace-sync.sh
 #
 # The purpose is to prove that workspace-sync.sh records a verdict a person can
@@ -12,6 +13,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 WORKSPACE_ROOT="$(cd "$REPO_ROOT/.." && pwd)"
 
+# shellcheck source=fake-org.sh
 source "$SCRIPT_DIR/fake-org.sh"
 
 cp -r "$REPO_ROOT/workspace-sync-tool" "$WS/repo-utils/"

@@ -27,19 +27,22 @@ This is important because manual repository synchronization is error-prone and t
 
 ## Quick Start
 
-Clone missing repositories and pull all updates:
+Bring the whole workspace current — clone, pull, refresh skills, and record the verdict. This is the everyday command, by hand or by schedule:
 
 ```bash
-./repo-utils/git-clone-and-pull-all.sh
+./repo-utils/workspace-sync-tool/scripts/workspace-sync.sh          # sync
+./repo-utils/workspace-sync-tool/scripts/workspace-sync.sh status   # why the last sync needs attention
 ```
 
-Pull updates on existing repositories only:
+The `workspace-sync-tool` skill ([workspace-sync-tool/SKILL.md](workspace-sync-tool/SKILL.md)) schedules it every morning, gives it a short name, and holds the fix for every finding listed below.
+
+The individual steps remain for when you want only one of them:
 
 ```bash
-./repo-utils/git-pull-all.sh
+./repo-utils/git-status-all.sh           # look, change nothing
+./repo-utils/git-clone-and-pull-all.sh   # repos only — no skill refresh, no recorded verdict
+./repo-utils/git-pull-all.sh             # pull existing repos only
 ```
-
-To run the sync every morning — clone, pull, and refresh skills — and read why a run failed, use the `workspace-sync-tool` skill ([workspace-sync-tool/SKILL.md](workspace-sync-tool/SKILL.md)). It also holds the fix for every finding listed below.
 
 ## Scripts
 

@@ -4,7 +4,7 @@
 
 # Get the directory where this script is located, then navigate up
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-cd "${SCRIPT_DIR}/.."
+cd "${SCRIPT_DIR}/.." || exit 1
 
 # Source configuration
 source "${SCRIPT_DIR}/git-utils.conf"
@@ -15,12 +15,12 @@ get_tracking_status() {
     local dir="$1" behind ahead
 
     # Check if we have an upstream branch
-    if ! git -C "$dir" rev-parse --abbrev-ref --symbolic-full-name @{upstream} &>/dev/null; then
+    if ! git -C "$dir" rev-parse --abbrev-ref --symbolic-full-name "@{upstream}" &>/dev/null; then
         return
     fi
 
-    behind=$(git -C "$dir" rev-list --count HEAD..@{upstream} 2>/dev/null)
-    ahead=$(git -C "$dir" rev-list --count @{upstream}..HEAD 2>/dev/null)
+    behind=$(git -C "$dir" rev-list --count "HEAD..@{upstream}" 2>/dev/null)
+    ahead=$(git -C "$dir" rev-list --count "@{upstream}..HEAD" 2>/dev/null)
 
     if [ "$behind" -gt 0 ] && [ "$ahead" -gt 0 ]; then
         echo " [behind ${behind}, ahead ${ahead}]"
@@ -69,7 +69,7 @@ for repo_name in "${REPOS[@]}"; do
     # Resolve home base (default branch or EXPECTED_REF override) and the
     # real upstream of the current branch
     home_ref=$(get_home_ref "$repo_name" "$repo_name")
-    upstream_ref=$(git -C "$repo_name" rev-parse --abbrev-ref --symbolic-full-name @{upstream} 2>/dev/null)
+    upstream_ref=$(git -C "$repo_name" rev-parse --abbrev-ref --symbolic-full-name "@{upstream}" 2>/dev/null)
 
     # Get tracking status (behind/ahead of current branch's upstream). On the
     # home branch the red "<home> behind/ahead N" labels already say it.

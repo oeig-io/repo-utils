@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck source-path=SCRIPTDIR
 # tests/test-clone-and-pull.sh
 #
 # The purpose is to prove that git-clone-and-pull-all.sh gives a renamed repo
@@ -12,6 +13,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
+# shellcheck source=fake-org.sh
 source "$SCRIPT_DIR/fake-org.sh"
 
 # --- scenarios -----------------------------------------------------------------

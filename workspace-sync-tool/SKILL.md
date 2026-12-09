@@ -40,6 +40,8 @@ So never work inside a primary clone. Do every change in a git worktree beside t
 ./scripts/workspace-sync.sh notice   # one line if the last run needs attention or is overdue
 ```
 
+A manual run is the same as a scheduled one, so use it whenever you want the workspace current — and after fixing a finding, since only a run of this script updates the verdict that `status` and `notice` report. Running `repo-utils/git-clone-and-pull-all.sh` directly skips the skill refresh and leaves the old verdict in place.
+
 Give it a short name on your `PATH` (the script resolves the symlink to find the workspace):
 
 ```bash

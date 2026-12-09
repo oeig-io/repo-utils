@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2034  # T, ORG, WS and friends are for the sourcing test
 # tests/fake-org.sh - sourced, never run.
 #
 # The purpose is to give each test a throwaway oeig workspace and an "org" of

@@ -108,6 +108,7 @@ Start with `status`: it lists one line per repo with every finding. State files 
 |---------|---------------|-----|
 | `uncommitted changes` | Tracked files edited in the primary clone | Carry them to a worktree: `git -C <repo> stash -u`, create the worktree (`git-worktree-tool`), then `git stash pop` inside it — the stash is shared. Or discard with `git restore` |
 | `untracked files` | New files never added | Same as above, or delete them; add generated files to `.gitignore` |
+| `uncommitted changes` that return after `git restore` or `git reset --hard` | Not edits: Git LFS warns "files that should have been pointers, but weren't" — at your commit, files committed as plain blobs are marked LFS in `.gitattributes`. Usually fixed upstream since | `git -C <repo> fetch` then `git -C <repo> reset --hard origin/<home>`, or delete the repo and let the next sync re-clone it. Either discards edits — save any first |
 | `<home> ahead N (unpushed)` | Commits made in the primary clone, where you cannot push them | Keep them on a branch, then return home: `git -C <repo> branch <effort>` and `git -C <repo> reset --keep origin/<home>`. Continue `<effort>` in a worktree |
 | `on <branch>, not <home>` | Primary clone parked on a branch, so home stops updating | `git -C <repo> switch <home>`; continue the branch in a worktree |
 | `detached, not at <home>` | HEAD sits on a commit, not the home ref | `git -C <repo> switch <home>` |

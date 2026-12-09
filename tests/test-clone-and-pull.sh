@@ -55,6 +55,12 @@ new_remote wi-h; clone_as wi-h wi-h; upstream_commit wi-h
 # I: in the org but never cloned -> cloned
 new_remote wi-i
 
+# J: renamed by case only (WI-J -> wi-j), new spelling not cloned -> moved
+new_remote WI-J; clone_as WI-J WI-J; rename_remote WI-J wi-j
+
+# K: renamed by case only, both spellings cloned -> old one set aside
+new_remote WI-K; clone_as WI-K WI-K; rename_remote WI-K wi-k; clone_as wi-k wi-k
+
 # --- run -----------------------------------------------------------------------
 set +e
 out=$(GIT_UTILS_ATTIC="$T/attic" "$WS/repo-utils/git-clone-and-pull-all.sh" 2>&1)
@@ -76,6 +82,9 @@ check "C: reported as needing a person"    has "stale copy of renamed wi-c-new, 
 check "D: deleted repo left in place"      test -d "$WS/wi-d/.git"
 check "D: noted as gone upstream"         said "no longer in oeig-io"
 check "I: missing repo cloned"             test -d "$WS/wi-i/.git"
+check "J: case-only rename moved"         test -d "$WS/wi-j/.git" -a ! -e "$WS/WI-J"
+check "J: origin uses the new spelling"   test "$(git -C "$WS/wi-j" remote get-url origin)" = "$ORG/wi-j.git"
+check "K: old spelling set aside"         bash -c "test ! -e '$WS/WI-K' -a -d '$WS/wi-k/.git' && ls -d '$T'/attic/WI-K-* >/dev/null"
 
 echo "closing summary"
 check "exit status is 1"                   test "$rc" -eq 1

@@ -138,8 +138,14 @@ for dir in "${LOCAL_REPOS[@]}"; do
 
     # Directory and origin both current — the common case.
     [ "$dir" = "$current" ] && [ "$name" = "$current" ] && continue
-    # Differs only by case: GitHub names are case-insensitive; leave it be.
-    [ "${dir,,}" = "${current,,}" ] && [ "${name,,}" = "${current,,}" ] && continue
+    # A case-only rename (WI-META -> wi-meta) on a case-insensitive
+    # filesystem (macOS) names the same directory: nothing to move. On a
+    # case-sensitive one it is an ordinary rename — skipping it there lets
+    # the clone pass add the new spelling beside the old.
+    if [ "$dir" != "$current" ] && [ "$dir" -ef "$current" ]; then
+        [ "$name" != "$current" ] && repoint_origin "$dir" "$current"
+        continue
+    fi
 
     if [ "$dir" = "$current" ]; then
         # Directory already renamed by hand; only origin is stale.

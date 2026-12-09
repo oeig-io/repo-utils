@@ -154,7 +154,11 @@ repo_issues() {
         # Parked off home base — the state that leads to orphaned branches.
         home_commit=$(git -C "$dir" rev-parse --quiet --verify "${home}^{commit}" 2>/dev/null)
         head_commit=$(git -C "$dir" rev-parse HEAD 2>/dev/null)
-        if [ -z "$home_commit" ] || [ "$head_commit" != "$home_commit" ]; then
+        # A branch home is also left by name: a fresh branch cut from main
+        # matches main's commit, yet stops receiving main's updates.
+        if [ -z "$home_commit" ] || [ "$head_commit" != "$home_commit" ] || \
+           { [ "$branch" != "HEAD" ] && [ "$branch" != "$home" ] && \
+             git -C "$dir" show-ref --verify --quiet "refs/heads/${home}"; }; then
             REPO_AT_HOME=0
             if [ "$branch" != "HEAD" ]; then
                 REPO_ISSUES+=("on ${branch}, not ${home}")

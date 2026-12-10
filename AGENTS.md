@@ -151,7 +151,7 @@ These apply everywhere; repo docs hold the specifics.
   an effective issue: `github-issue-tool` (`wi-github`).
 - **Fork only when a change needs one.** Fork a repo when a change in it is
   ready to land — the step before its first push — and reuse a fork that
-  already exists. Never fork pre-emptively: not on "let's get started," not as
+  already exists. Never fork preemptively: not on "let's get started," not as
   setup, and never across every repo "just in case." Each fork is a real
   repository on the user's GitHub account that goes stale from the day it is
   created, and someone must later find and delete it. More broadly, when the
@@ -162,10 +162,11 @@ These apply everywhere; repo docs hold the specifics.
   leave edits in a primary clone: the sync only fast-forwards, so that work
   blocks it and is reported every morning until moved. The
   fork/branch/pull-request flow lives in `git-worktree-tool` (`wi-github`) →
-  "Contributing From a Fork". A repo left parked on a feature branch quietly
-  stops receiving updates to its default branch, so if you did branch in place,
-  `git switch main` once the PR is open. `repo-utils/git-status-all.sh` colors
-  this: a repo off its home ref (the
+  "Contributing From a Fork". An effort that will not land is archived instead
+  of merged — the same skill → "Archiving a Worktree". A repo left parked on a
+  feature branch quietly stops receiving updates to its default branch, so if
+  you did branch in place, `git switch main` once the PR is open.
+  `repo-utils/git-status-all.sh` colors this: a repo off its home ref (the
   default branch, or the branch/tag a repo is deliberately pinned to), or a
   home branch that has fallen behind, shows red — see its signals and per-repo
   overrides in `repo-utils/README.md`.

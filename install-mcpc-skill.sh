@@ -6,7 +6,7 @@
 #
 # This script runs `mcpc help --skill` and writes the output to
 # wi-mcpc/mcpc-tool.md so that wi-base/refresh-skills.sh symlinks it into
-# .pi/skills/ and .opencode/skills/.
+# .agents/skills/oeig/.
 #
 # The file is recreated on every run, so re-run this after upgrading @apify/mcpc
 # to refresh the snapshot (mcpc's built-in skill always matches the installed
@@ -115,8 +115,8 @@ the snapshot:
 ./repo-utils/install-mcpc-skill.sh
 ```
 
-Then run `./wi-base/refresh-skills.sh` to (re)create the `.pi/skills/` and
-`.opencode/skills/` symlinks.
+Then run `./wi-base/refresh-skills.sh` to (re)create the
+`.agents/skills/oeig/` symlinks.
 EOF
 
-echo "Next: run ./wi-base/refresh-skills.sh to (re)create the .pi/skills/ and .opencode/skills/ symlinks."
+echo "Next: run ./wi-base/refresh-skills.sh to (re)create the .agents/skills/oeig/ symlinks."

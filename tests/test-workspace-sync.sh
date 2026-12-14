@@ -40,7 +40,7 @@ new_remote wi-h; add_skill wi-h h-tool; clone_as wi-h wi-h
 run_sync
 check "exit 0"                         test "$rc" -eq 0
 check "result=ok"                      test "$(result)" = ok
-check "skills published"               test -e "$WS/.pi/skills/h-tool/SKILL.md"
+check "skills published"               test -e "$WS/.agents/skills/oeig/h-tool/SKILL.md"
 check "log kept"                       grep -q "Skills refreshed" "$STATE/last-run.log"
 run_sync notice
 check "notice is silent"               test -z "$out"
@@ -70,7 +70,7 @@ check "exit 1"                         test "$rc" -eq 1
 check "result=issues"                  test "$(result)" = issues
 check "names the stale copy"           grep -q "stale copy of renamed wi-s-new" "$findings"
 check "names the duplicate skill"      grep -q "skills not refreshed: duplicate skill name 's-tool'" "$findings"
-check "published skills untouched"     test -e "$WS/.pi/skills/h-tool/SKILL.md" -a ! -e "$WS/.pi/skills/s-tool"
+check "published skills untouched"     test -e "$WS/.agents/skills/oeig/h-tool/SKILL.md" -a ! -e "$WS/.agents/skills/oeig/s-tool"
 run_sync notice
 check "notice says issues"             grep -q "issue(s) need action" <<<"$out"
 run_sync status
@@ -119,7 +119,7 @@ set +e; XDG_STATE_HOME="$T/state-fresh" "$FRESH/repo-utils/workspace-sync.sh" >/
 check "exit 0"                         test "$rc" -eq 0
 check "result=ok"                      grep -q "^result=ok" "$T/state-fresh/oeig-workspace-sync/last-run.status"
 check "wi-base cloned"                 test -x "$FRESH/wi-base/refresh-skills.sh"
-check "skills published"               test -e "$FRESH/.pi/skills/h-tool/SKILL.md"
+check "skills published"               test -e "$FRESH/.agents/skills/oeig/h-tool/SKILL.md"
 
 echo
 echo "passed $PASS, failed $FAIL"

@@ -9,7 +9,7 @@
 # a generation trailer with the upstream commit SHAs.
 #
 # wi-base/refresh-skills.sh publishes wi-nixos/nixos-ai-skill-tool/ as
-# .pi/skills/nixos-ai-skill-tool/ and .opencode/skills/nixos-ai-skill-tool/
+# .agents/skills/oeig/nixos-ai-skill-tool/
 # using the directory form (so references/ inside the skill resolves
 # correctly through the symlink to the real on-disk location).
 #
@@ -156,8 +156,8 @@ upstream references:
 The skill directory is `.gitignore`d at the `wi-nixos/` repo root - its files
 are generated on demand and never committed.
 
-Then run `./wi-base/refresh-skills.sh` to (re)create the `.pi/skills/` and
-`.opencode/skills/` symlinks.
+Then run `./wi-base/refresh-skills.sh` to (re)create the
+`.agents/skills/oeig/` symlinks.
 EOF
 
-echo "Next: run ./wi-base/refresh-skills.sh to (re)create the .pi/skills/ and .opencode/skills/ symlinks."
+echo "Next: run ./wi-base/refresh-skills.sh to (re)create the .agents/skills/oeig/ symlinks."

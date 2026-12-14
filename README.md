@@ -60,12 +60,13 @@ See [git-shortcuts-tool](git-shortcuts-tool/SKILL.md) for the `gs` (git status) 
 
 ### Reading git-status-all.sh colors
 
-The purpose of the colors is to let you scan for **red = action needed** without reading every line. Each repo header also shows origin's org in parentheses; a non-`oeig-io` org (e.g. a personal fork) is colored so it stands out at a glance — deliberately in **blue**, not yellow, so the eye doesn't read it as the `[ahead]`/`[behind]` warning.
+The purpose of the colors is to let you scan for **red = action needed** without reading every line. Each repo header also shows origin's org in parentheses and, when the repo has them, how many worktrees it does; both are colored so they stand out at a glance — deliberately in **blue**, not yellow, so the eye doesn't read them as the `[ahead]`/`[behind]` warning.
 
 | Signal | Color | Meaning |
 |--------|-------|---------|
 | On home ref, up to date, clean | none | nothing to do |
 | `(non-oeig-io org)` in section header | blue | origin points elsewhere (e.g. personal fork) — informational, not a warning |
+| `[N worktrees]` in section header | blue | N linked worktrees exist for this repo (the primary clone is not counted) — informational, not a warning |
 | `[behind N]` / `[ahead N]` | yellow | a feature branch drifted from its upstream (on the home branch, the red labels below say it instead) |
 | `[on <branch>, not <home>]` / `[detached, not at <home>]` | red | parked off home base — finish up and `git switch` back |
 | `[<home> behind N]` | red | your local home branch is stale even while you sit elsewhere |
@@ -74,6 +75,8 @@ The purpose of the colors is to let you scan for **red = action needed** without
 | `[pinned; <branch> N ahead]` | cyan | repo is pinned to a release tag — informational, and N is how far the default branch has moved past the pin |
 
 `(no upstream)` in the branch line means the branch has no remote configured, so `git pull` cannot run for it. It is reported as an issue in the summary below rather than painted red inline, because the branch line already says it.
+
+The worktree count in a header says how many extra checkouts a repo has. A worktree is a second checkout of the same repo — usually one per in-flight effort — and it lives outside the workspace, so it would otherwise never show up here (see the `git-worktree-tool` skill in `wi-github`). Having one is the recommended way to work on a branch while the primary clone stays on its home branch, so the count is informational: it never counts as an issue and never turns the summary red.
 
 "Home base" is the remote's default branch (usually `main`). External repos whose reference point is something else are declared in `git-utils.conf` via `EXPECTED_REF`: a non-default branch (`idempiere-core` on our production `release-13`) or a release tag the repo is pinned to with `git switch --detach <tag>` (`netbird` at `v0.76.3`). Either way they read as clean rather than red. Set `EXPECTED_ORG` there to the org that owns your canonical repos.
 

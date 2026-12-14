@@ -49,7 +49,23 @@ for repo_name in "${REPOS[@]}"; do
     else
         org_label=" ${COLOR_FORK}(${org})${COLOR_RESET}${COLOR_INFO}"
     fi
-    echo "${COLOR_INFO}${DELIMITER} ${repo_name}${org_label} ${DELIMITER}${COLOR_RESET}"
+    # Linked worktrees are effort checkouts that live outside the workspace
+    # (see the git-worktree skill). Having one is normal, not a problem, so
+    # the count takes the same informational blue as a non-canonical org —
+    # never yellow, never red, and never an issue in the summary.
+    worktree_count=$(linked_worktree_count "$repo_name")
+    if [ "$worktree_count" -gt 0 ]; then
+        if [ "$worktree_count" -eq 1 ]; then
+            noun="worktree"
+        else
+            noun="worktrees"
+        fi
+        wt_label=" ${COLOR_FORK}[${worktree_count} ${noun}]${COLOR_RESET}${COLOR_INFO}"
+    else
+        wt_label=""
+    fi
+
+    echo "${COLOR_INFO}${DELIMITER} ${repo_name}${org_label}${wt_label} ${DELIMITER}${COLOR_RESET}"
 
     # An unborn branch (empty repo) has no HEAD at all, and rev-parse reports
     # the literal "HEAD" — which would read as a confusing "detached at ".

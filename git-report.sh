@@ -47,6 +47,22 @@ git_repo_dirs() {
     return 0
 }
 
+# How many linked worktrees a repo has, not counting the primary clone. A
+# linked worktree's .git is a *file*; the primary clone's is a directory — the
+# same distinction git_repo_dirs makes. Worktrees live outside the workspace
+# (see the git-worktree skill), so this is how the workspace sees them.
+# A registered worktree whose directory is gone does not count: it is not a
+# checkout, and drift like that is the git-worktree skill's doctor to report.
+linked_worktree_count() {
+    local dir="$1" path count=0
+    while IFS= read -r path; do
+        [ -n "$path" ] || continue
+        [ -f "${path}/.git" ] || continue
+        count=$((count + 1))
+    done < <(git -C "$dir" worktree list --porcelain 2>/dev/null | sed -n 's/^worktree //p')
+    echo "$count"
+}
+
 # Print origin as "owner/name" (blank when there is no origin). Handles the
 # ssh (git@host:owner/name.git), https, and plain-path URL forms.
 origin_slug() {

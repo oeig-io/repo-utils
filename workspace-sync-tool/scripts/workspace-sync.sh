@@ -169,7 +169,7 @@ cmd_run() {
     export GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never
     export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes}"
 
-    local work started result="ok" reason="" pull_rc=0 skills_rc=0 line
+    local work started result="ok" reason="" pull_rc=0 skills_rc=0 pi_pkgs_rc=0 line
     work=$(mktemp -d "$STATE_DIR/run.XXXXXX")
     started=$(date +%s)
     export GIT_UTILS_ISSUE_LOG="$work/findings"
@@ -213,6 +213,21 @@ cmd_run() {
                     done >>"$GIT_UTILS_ISSUE_LOG"
                     grep -q $'^issue\twi-base' "$GIT_UTILS_ISSUE_LOG" ||
                         printf 'issue\twi-base\trefresh-skills.sh exited %s; see the log\n' "$skills_rc" >>"$GIT_UTILS_ISSUE_LOG"
+                fi
+            fi
+
+            # The pi packages must still point at the workspace. A local package
+            # path is RESOLVED, not copied: pi loads the directory the path
+            # names, so a path that survives a workspace migration keeps loading
+            # a stale copy - and everything still works, which is why it goes
+            # unnoticed. On this box pi-zulip loaded from a May backup for six
+            # months (2026-12-15).
+            if [ -f "$(dirname "$SELF")/pi-packages-check.py" ] && [ -f "$HOME/.pi/agent/settings.json" ]; then
+                run_step "check pi packages" "$work/pi-pkgs.out" \
+                    python3 "$(dirname "$SELF")/pi-packages-check.py" --workspace "$WORKSPACE"
+                pi_pkgs_rc=$?
+                if [ "$pi_pkgs_rc" -ne 0 ] || [ -s "$work/pi-pkgs.out" ]; then
+                    grep -E '^(issue|note)' "$work/pi-pkgs.out" >>"$GIT_UTILS_ISSUE_LOG"
                 fi
             fi
 

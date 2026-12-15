@@ -25,6 +25,11 @@ export GIT_CONFIG_GLOBAL="$T/gitconfig"   # isolate from the caller's pull.rebas
 ORG="$T/remote/oeig-io"
 WS="$T/code/oeig"
 mkdir -p "$ORG" "$WS/repo-utils" "$T/bin"
+# A sandbox HOME, so a step that reads the caller's home (the pi package check)
+# cannot see the real one - a test must not depend on, or be broken by, what
+# the machine running it happens to have installed.
+export HOME="$T/home"
+mkdir -p "$HOME"
 cp -P "$REPO_ROOT"/*.sh "$REPO_ROOT"/git-utils.conf "$WS/repo-utils/"   # -P keeps the workspace-sync.sh link
 
 # --- the fake org ------------------------------------------------------------

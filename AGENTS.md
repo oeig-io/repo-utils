@@ -86,17 +86,13 @@ client) is a **prompt**, and lives with that instance in `host-*` or `install-*`
 
 ## Finding Your Way Around
 
-Repos are self-locating by name prefix rather than a maintained list:
-
-| Prefix / name | What it holds |
-|---------------|---------------|
-| `wi-*` | Work instructions and AI skills (see `wi-base/WORK_INSTRUCTIONS.md`) |
-| `install-*` | Application payloads built as a 1:N factory (e.g. `install-idempiere`) |
-| `host-*` | Dedicated 1:1 application payloads with couriered secrets |
-| `idempiere-*` | iDempiere core, REST, docs, plugins, and go-live deploy |
-| `container-management` | Create/manage NixOS Incus containers (`install-*` and `host-*`) |
-| `incus`, `netbird` | Infrastructure: containers/VMs and the mesh network |
-| `corporate/` | Internal company documentation |
+Repos are self-locating by name prefix rather than a maintained list: `wi-`
+holds work instructions and skills, `host-` and `install-` hold application
+payloads, and every family, suffix (`-<tenant>`, `-sample`), and unprefixed
+repo is defined in `repo-name-convention-tool` (`wi-github`). Load it when you
+meet an unfamiliar prefix, or before you create or rename a repo. A family with
+a contract names it `<prefix>-contract.md` — see `wi-base/WORK_INSTRUCTIONS.md`
+→ "Contracts".
 
 **Each repo owns its own instructions.** Before working inside a repo, read its
 `AGENTS.md` and/or `README.md` — that is where the authoritative, current detail

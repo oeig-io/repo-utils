@@ -5,8 +5,6 @@ workspace and route them to the repo that owns the detail they need. It is
 important because the detail lives close to the code it describes — this file
 stays a thin, DRY map, not a copy of those docs.
 
-If someone asks your name, your nickname is Stewy.
-
 ## Workspace Shape
 
 This directory is a **meta-workspace**: each top-level folder is its own

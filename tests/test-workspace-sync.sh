@@ -50,6 +50,25 @@ set +e; out=$("$WS/repo-utils/workspace-sync.sh" status 2>&1); rc=$?; set -e
 check "runs through the committed link" test "$rc" -eq 0
 check "suggests the short name on PATH" grep -q "Full output: oeig-workspace-sync log" <<<"$out"
 
+echo "a pi package that points outside the workspace"
+mkdir -p "$HOME/.pi/agent" "$T/elsewhere/pi-pkg"
+cat >"$HOME/.pi/agent/settings.json" <<EOF
+{"packages": ["$T/elsewhere/pi-pkg"]}
+EOF
+run_sync
+check "result stays ok"              test "$(result)" = ok
+check "the note is recorded"         grep -q "^note.pi" "$STATE/last-run.findings"
+check "the note names the path"      grep -q "outside the workspace" "$STATE/last-run.findings"
+
+echo "a pi package whose path does not exist"
+cat >"$HOME/.pi/agent/settings.json" <<EOF
+{"packages": ["../../nowhere/pi-pkg"]}
+EOF
+run_sync
+check "result=issues"                test "$(result)" = issues
+check "the issue names the package"  grep -q "does not exist" "$STATE/last-run.findings"
+rm -rf "$HOME/.pi"
+
 echo "a second sync while one runs"
 before=$(sed -n 's/^epoch=//p' "$STATE/last-run.status")
 flock "$STATE/lock" sleep 3 & holder=$!

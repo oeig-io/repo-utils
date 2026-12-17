@@ -142,7 +142,7 @@ These apply everywhere; repo docs hold the specifics.
   through. That matters most when the right solution needs skills you don't have
   yet, such as an iDempiere plugin. A pull request is optional and may be closed
   in favor of a fresh implementation built from the issue. How to write and file
-  an effective issue: `github-issue-tool` (`wi-github`).
+  an effective issue: `github-issue-management-tool` (`wi-github`).
 - **Fork only when a change needs one.** Fork a repo when a change in it is
   ready to land — the step before its first push — and reuse a fork that
   already exists. Never fork preemptively: not on "let's get started," not as
